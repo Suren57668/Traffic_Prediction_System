@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>Festival Traffic Prediction – Tamil Nadu</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#667085;--bd:#dfe3ec;--ac:#4f46e5;--lo:#16a34a;--mo:#eab308;--hi:#dc2626;--land:#eef1fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mut:#9aa3b8;--bd:#2c3350;--ac:#818cf8;--land:#222842}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#eef0f7;--mut:#9aa3b8;--bd:#2c3350;--ac:#818cf8;--land:#222842}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+header,main{max-width:1000px;margin:auto;padding:0 16px}
+header{padding-top:20px}
+h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 12px;color:var(--mut);font-size:.9rem}
+main{display:grid;gap:14px;padding-bottom:30px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:.76rem;color:var(--mut);margin-bottom:3px}
+select,input,button{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.big{font-size:1.8rem;font-weight:700}
+.badge{text-shadow:0 1px 2px rgba(0,0,0,.4);display:inline-block;padding:2px 11px;border-radius:99px;color:#fff;font-weight:600;font-size:.82rem}
+h2{margin:0 0 10px;font-size:1.02rem}
+.mut{color:var(--mut);font-size:.84rem}
+.route{padding:10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px}
+.route.best{border-color:var(--lo);background:rgba(22,163,74,.1)}
+.route b{display:flex;justify-content:space-between;gap:8px}
+.chart{overflow-x:auto}
+ul{margin:0;padding-left:18px}li{margin-bottom:5px}
+svg text{font-family:inherit}
+#lg{max-width:360px;margin:12vh auto 0;padding:0 16px}#lg input{margin-bottom:10px}#err{color:var(--hi);font-size:.85rem;min-height:1.2em}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bd)}tr.r{cursor:pointer}tr.r:hover{background:var(--bg)}
+.leg span{display:inline-block;margin-right:12px}
+#sos{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:66px;height:66px;border-radius:50%;background:var(--hi);color:#fff;font-weight:800;font-size:1.05rem;border:0;box-shadow:0 4px 16px rgba(220,38,38,.55);z-index:20;padding:0}
+#sm{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}#sm[hidden]{display:none}#sm .card{max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.nums a,.wa{display:block;text-align:center;padding:10px;border-radius:10px;background:var(--hi);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem}.wa{background:var(--lo);margin:8px 0}
+textarea{width:100%;min-height:70px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<div id="lg"><div class="card"><h1 style="font-size:1.25rem">🚦 Traffic Prediction System</h1><p class="mut">Authorised access only. Please sign in.</p><label for="u">Username</label><input id="u" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><div id="err"></div><button id="in">Sign in</button></div></div>
+<div id="app" hidden>
+<header>
+<h1>🚦 Festival Traffic Prediction – Tamil Nadu</h1>
+<p>Search a route, pick a festival, and get predicted congestion, the best route and the best time to travel.</p>
+</header>
+<main>
+<section class="card">
+<div class="form">
+<div><label for="fr">From (search)</label><input id="fr" list="cl" value="Chennai"></div>
+<div><label for="to">To (search)</label><input id="to" list="cl" value="Madurai"></div>
+<div><label for="f">Festival</label><select id="f"></select></div>
+<div><label for="d">Date</label><input type="date" id="d"></div>
+<div><label for="t">Departure</label><input type="time" id="t" value="17:00"></div>
+<div><button id="go">Predict &amp; plan route</button></div>
+</div>
+<datalist id="cl"></datalist>
+<div class="mut" id="msg" style="margin-top:8px"></div>
+</section>
+<div class="row">
+<section class="card"><div class="mut">Congestion at destination</div><div class="big" id="pct"></div><span class="badge" id="lvl"></span><div class="mut" id="nrm" style="margin-top:6px"></div></section>
+<section class="card"><div class="mut">Peak time at destination</div><div class="big" id="peak"></div><div class="mut">Avoid this window</div></section>
+<section class="card"><div class="mut">Best time to travel</div><div class="big" id="best"></div><div class="mut" id="bestc"></div></section>
+</div>
+<div class="two">
+<section class="card"><h2>Tamil Nadu route map</h2><svg id="map" viewBox="0 0 420 560" width="100%" style="max-width:460px;display:block;margin:auto"></svg>
+<div class="mut leg" style="margin-top:6px"><span><i style="background:var(--lo)"></i>Low (green, under 35%)</span><span><i style="background:var(--mo)"></i>Moderate (yellow, 35–64%)</span><span><i style="background:var(--hi)"></i>Heavy (red, 65%+)</span><span>Tap a city to set destination</span></div></section>
+<div style="display:grid;gap:14px">
+<section class="card"><h2>Suggested routes</h2><div id="routes"></div></section>
+<section class="card"><h2>Alerts (simulated)</h2><ul id="alerts"></ul></section>
+</div>
+</div>
+<section class="card chart"><h2>Multiple departures &amp; arrivals</h2><div class="mut" style="margin-bottom:8px">Trips between different cities at once, using the festival, date and departure time above. Tap a row to see it on the map; ✕ removes it.</div><div id="trips"></div><div class="form" style="margin-top:10px"><div><label for="tf">Departure</label><input id="tf" list="cl" placeholder="e.g. Salem"></div><div><label for="tt">Arrival</label><input id="tt" list="cl" placeholder="e.g. Tirunelveli"></div><div><button id="ad">+ Add trip</button></div></div><div class="mut" id="tmsg"></div></section>
+<section class="card chart"><h2>All places from Chennai</h2><div class="mut" style="margin-bottom:6px">Traffic-aware travel time from Chennai for the selected festival, date and departure. Tap a row to plan that route. Row colour: green = low, yellow = moderate, red = heavy traffic.</div><div id="all"></div></section>
+<section class="card chart"><h2>Hourly forecast at destination</h2><div id="chart"></div><div class="mut">Dark bar = your departure hour. Dashed line = normal-day traffic.</div></section>
+<p class="mut" style="text-align:center">Prototype with sample data: congestion = hourly base pattern × festival-city factor × weekend factor. Map is schematic, not to scale.</p>
+</main>
+<button id="sos" aria-label="SOS emergency">SOS</button>
+<div id="sm" hidden><div class="card"><h2>🆘 Emergency SOS</h2><div class="mut">Tap a number to call from your phone’s dialer.</div>
+<div class="nums"><a href="tel:112">112<br>All emergencies</a><a href="tel:108">108<br>Ambulance</a><a href="tel:100">100<br>Police</a><a href="tel:101">101<br>Fire</a><a href="tel:1033">1033<br>Highway helpline</a><a href="tel:1091">1091<br>Women helpline</a></div>
+<button id="sl">📍 Share my location</button><textarea id="smt"></textarea><a class="wa" id="swa" target="_blank" rel="noopener">Send message on WhatsApp</a><button id="sa" style="background:var(--hi)">Alert control room (demo)</button><div class="mut" id="sst" style="margin:8px 0"></div><button id="sc" style="background:var(--bd);color:var(--tx)">Close</button></div></div>
+</div>
+<script>
+var N=[["Chennai",80.27,13.08],["Kanchipuram",79.70,12.83],["Vellore",79.13,12.92],["Tiruvannamalai",79.07,12.23],["Villupuram",79.49,11.94],["Puducherry",79.83,11.93],["Krishnagiri",78.21,12.52],["Hosur",77.83,12.74],["Salem",78.15,11.65],["Erode",77.72,11.34],["Coimbatore",76.96,11.02],["Ooty",76.69,11.41],["Trichy",78.70,10.79],["Thanjavur",79.14,10.79],["Dindigul",77.98,10.36],["Madurai",78.12,9.92],["Rameswaram",79.31,9.29],["Thoothukudi",78.13,8.76],["Tirunelveli",77.70,8.73],["Kanyakumari",77.55,8.09]];
+var L=[["Chennai","Kanchipuram",72],["Kanchipuram","Vellore",65],["Chennai","Vellore",135],["Vellore","Krishnagiri",95],["Krishnagiri","Hosur",45],["Krishnagiri","Salem",105],["Chennai","Villupuram",160],["Villupuram","Puducherry",40],["Chennai","Puducherry",150],["Villupuram","Tiruvannamalai",65],["Tiruvannamalai","Vellore",85],["Tiruvannamalai","Salem",130],["Villupuram","Trichy",170],["Villupuram","Salem",150],["Salem","Erode",65],["Erode","Coimbatore",100],["Coimbatore","Ooty",87],["Salem","Trichy",140],["Trichy","Thanjavur",60],["Trichy","Dindigul",100],["Dindigul","Madurai",65],["Dindigul","Coimbatore",165],["Madurai","Tirunelveli",155],["Madurai","Rameswaram",170],["Madurai","Thoothukudi",140],["Tirunelveli","Thoothukudi",55],["Tirunelveli","Kanyakumari",85]];
+var O=[[80.30,13.40],[79.85,13.50],[79.40,13.25],[79.10,13.50],[78.60,13.20],[77.85,12.90],[77.70,12.30],[77.50,11.90],[77.80,11.80],[77.20,11.80],[76.60,11.90],[76.20,11.40],[76.35,10.90],[76.85,10.75],[77.20,10.30],[77.30,9.60],[77.40,8.60],[77.25,8.30],[77.55,8.08],[78.10,8.40],[78.20,8.80],[78.90,9.25],[79.30,9.28],[79.20,9.90],[79.00,10.30],[79.85,10.30],[79.85,11.40],[79.77,11.75],[80.00,12.50],[80.20,12.65],[80.30,13.10]];
+N=N.concat([["Tiruvallur",79.91,13.14],["Chengalpattu",79.98,12.69],["Mamallapuram",80.20,12.62],["Ranipet",79.33,12.93],["Tirupattur",78.57,12.50],["Dharmapuri",78.16,12.13],["Kallakurichi",78.96,11.74],["Cuddalore",79.77,11.75],["Namakkal",78.17,11.22],["Karur",78.08,10.96],["Tiruppur",77.34,11.11],["Pollachi",77.00,10.66],["Perambalur",78.88,11.23],["Ariyalur",79.08,11.14],["Kumbakonam",79.38,10.96],["Mayiladuthurai",79.65,11.10],["Tiruvarur",79.64,10.77],["Nagapattinam",79.84,10.77],["Pudukkottai",78.82,10.38],["Karaikudi",78.78,10.07],["Sivaganga",78.48,9.85],["Ramanathapuram",78.83,9.37],["Virudhunagar",77.96,9.59],["Sivakasi",77.80,9.45],["Theni",77.48,10.01],["Kodaikanal",77.49,10.24],["Tenkasi",77.31,8.96],["Nagercoil",77.43,8.18]]);
+L=L.concat([["Chennai","Tiruvallur",45],["Chennai","Chengalpattu",56],["Chengalpattu","Kanchipuram",40],["Chengalpattu","Villupuram",100],["Chennai","Mamallapuram",55],["Mamallapuram","Puducherry",95],["Kanchipuram","Ranipet",45],["Ranipet","Vellore",30],["Vellore","Tirupattur",85],["Tirupattur","Krishnagiri",55],["Krishnagiri","Dharmapuri",50],["Dharmapuri","Salem",65],["Salem","Namakkal",55],["Namakkal","Karur",55],["Karur","Trichy",80],["Karur","Dindigul",80],["Erode","Tiruppur",55],["Tiruppur","Coimbatore",50],["Coimbatore","Pollachi",40],["Pollachi","Dindigul",105],["Puducherry","Cuddalore",25],["Cuddalore","Mayiladuthurai",85],["Villupuram","Kallakurichi",50],["Kallakurichi","Salem",100],["Villupuram","Perambalur",100],["Perambalur","Trichy",60],["Ariyalur","Trichy",70],["Ariyalur","Thanjavur",70],["Thanjavur","Kumbakonam",40],["Kumbakonam","Mayiladuthurai",35],["Kumbakonam","Ariyalur",65],["Thanjavur","Tiruvarur",55],["Tiruvarur","Nagapattinam",30],["Mayiladuthurai","Nagapattinam",40],["Thanjavur","Pudukkottai",55],["Pudukkottai","Trichy",55],["Pudukkottai","Karaikudi",40],["Karaikudi","Sivaganga",35],["Karaikudi","Madurai",90],["Sivaganga","Madurai",50],["Sivaganga","Ramanathapuram",65],["Ramanathapuram","Rameswaram",55],["Madurai","Virudhunagar",50],["Virudhunagar","Sivakasi",25],["Virudhunagar","Tirunelveli",100],["Madurai","Theni",75],["Dindigul","Kodaikanal",95],["Tenkasi","Tirunelveli",55],["Nagercoil","Kanyakumari",20],["Nagercoil","Tirunelveli",75]]);
+var H=[.08,.06,.05,.05,.07,.12,.22,.4,.55,.45,.35,.33,.36,.34,.33,.38,.5,.65,.75,.7,.55,.38,.22,.12];
+var FM={"Pongal":{Madurai:2,Thanjavur:1.6,Chennai:1.6},"Diwali":{Chennai:2.1,Coimbatore:1.8,Madurai:1.7,Trichy:1.6},"Navaratri":{Kanyakumari:1.7,Coimbatore:1.5,Madurai:1.6},"Karthigai Deepam":{Tiruvannamalai:2.5,Vellore:1.7,Villupuram:1.5,Chennai:1.3},"Chithirai Festival":{Madurai:2.6,Dindigul:1.5},"New Year":{Chennai:1.9,Ooty:2.3,Kanyakumari:2.1,Rameswaram:1.6}};
+var NB={Chennai:1.05,Coimbatore:1,Hosur:1,Madurai:.85,Trichy:.8,Chengalpattu:.8,Salem:.75,Tiruppur:.75,Tiruvallur:.75,Puducherry:.7,Kanchipuram:.7,Vellore:.65,Erode:.65,Tirunelveli:.6,Thanjavur:.6,Krishnagiri:.6,Dindigul:.6,Kumbakonam:.6,Cuddalore:.6,Villupuram:.6,Karur:.55,Namakkal:.55,Pollachi:.55,Mamallapuram:.55};
+Object.assign(FM,{"Normal day":{},"Vinayagar Chathurthi":{Chennai:1.8,Trichy:1.7,Madurai:1.4,Coimbatore:1.5},"Christmas":{Chennai:2,Nagapattinam:2.4,Kanyakumari:1.9,Nagercoil:1.7,Ooty:1.9,Coimbatore:1.4},"Easter":{Chennai:1.5,Nagercoil:1.5,Tirunelveli:1.4,Thoothukudi:1.5},"Velankanni Feast":{Nagapattinam:3,Tiruvarur:1.8,Mayiladuthurai:1.6,Thanjavur:1.5},"Our Lady of Snows Feast":{Thoothukudi:2.3,Tirunelveli:1.5},"Ramzan (Eid al-Fitr)":{Chennai:1.9,Madurai:1.6,Coimbatore:1.6,Vellore:1.5,Tiruppur:1.4},"Bakrid (Eid al-Adha)":{Chennai:1.7,Coimbatore:1.5,Madurai:1.5,Trichy:1.5},"Nagore Dargah Kandoori":{Nagapattinam:2.8,Tiruvarur:1.8,Mayiladuthurai:1.6,Thanjavur:1.5},"Muharram":{Chennai:1.4,Vellore:1.4,Madurai:1.3}});
+var $=function(i){return document.getElementById(i)},ix={};
+N.forEach(function(n,i){ix[n[0]]=i;$("cl").appendChild(new Option(n[0]))});
+var GR={"Normal days":["Normal day"],"Festivals":["Pongal","Christmas","Ramzan (Eid al-Fitr)","Diwali","Easter","Bakrid (Eid al-Adha)","Navaratri","Velankanni Feast","Nagore Dargah Kandoori","Karthigai Deepam","Our Lady of Snows Feast","Muharram","Chithirai Festival","Vinayagar Chathurthi","New Year"]};
+Object.keys(GR).forEach(function(g){var o=document.createElement("optgroup");o.label=g;GR[g].forEach(function(k){o.appendChild(new Option(k,k))});$("f").appendChild(o)});$("f").value="Pongal";
+$("d").value=new Date().toISOString().slice(0,10);
+var X=function(n){return((n[1]-76.2)*100).toFixed(1)},Y=function(n){return((13.6-n[2])*100).toFixed(1)};
+function col(v){return v<35?"var(--lo)":v<65?"var(--mo)":"var(--hi)"}
+function lab(v){return v<35?"Low":v<65?"Moderate":"Heavy"}
+function hh(h){h=h%24;return(h%12||12)+(h<12?" AM":" PM")}
+function ft(m){return Math.floor(m/60)+"h "+(m%60)+"m"}
+function find(s){s=s.trim().toLowerCase();for(var i=0;i<N.length;i++)if(N[i][0].toLowerCase()==s)return i;for(i=0;i<N.length;i++)if(N[i][0].toLowerCase().indexOf(s)==0)return i;return -1}
+function run(){
+ var a=find($("fr").value),b=find($("to").value);
+ if(a<0||b<0||a==b){$("msg").textContent=a==b&&a>=0?"Choose two different cities.":"City not found. Try: "+N.slice(0,6).map(function(n){return n[0]}).join(", ")+"…";return}
+ $("msg").textContent="";$("fr").value=N[a][0];$("to").value=N[b][0];
+ var f=$("f").value,dt=new Date($("d").value+"T00:00"),we=[0,6].indexOf(dt.getDay())>-1?1.15:1,hr=+($("t").value||"17:00").split(":")[0];
+ var cg=function(i,h){return Math.min(100,Math.round(H[h]*100*(f=="Normal day"?(NB[N[i][0]]||.3):(FM[f][N[i][0]]||.45+(NB[N[i][0]]||.3)*.8))*we))};
+ var G=L.map(function(e){var u=ix[e[0]],v=ix[e[1]];return{u:u,v:v,km:e[2],c:(cg(u,hr)+cg(v,hr))/2}});
+ var tm=function(e){return e.km/(75*(1-.7*e.c/100))*60};
+ function dj(w){var d=N.map(function(){return 1e9}),p=[],s={};d[a]=0;
+  for(var k=0;k<N.length;k++){var u=-1;for(var i=0;i<N.length;i++)if(!s[i]&&(u<0||d[i]<d[u]))u=i;if(d[u]>=1e9)break;s[u]=1;
+   G.forEach(function(e){var v=e.u==u?e.v:e.v==u?e.u:-1;if(v>=0&&d[u]+w(e)<d[v]){d[v]=d[u]+w(e);p[v]=[u,e]}})}
+  var r=[],n=b;while(n!=a){r.unshift(p[n][1]);n=p[n][0]}return r}
+ var V=[["Fastest (traffic-aware)",tm],["Shortest distance",function(e){return e.km}],["Avoid heavy traffic",function(e){return tm(e)*(1+e.c/50)}]],R=[],seen={};
+ V.forEach(function(v){var r=dj(v[1]),k=r.map(function(e){return e.u+"-"+e.v}).join();if(!seen[k]){seen[k]=1;
+  var km=0,t=0,c=0;r.forEach(function(e){km+=e.km;t+=tm(e);c+=e.c*e.km});R.push({n:v[0],r:r,km:km,t:Math.round(t),c:Math.round(c/km)})}});
+ var bt=Math.min.apply(null,R.map(function(x){return x.t}));
+ R.sort(function(x,y){return x.t-y.t});
+ $("routes").innerHTML=R.map(function(x){var nodes=[N[a][0]],cur=a;x.r.forEach(function(e){cur=e.u==cur?e.v:e.u;nodes.push(N[cur][0])});
+  return '<div class="route'+(x.t==bt?' best':'')+'"><b><span>'+x.n+(x.t==bt?' ✅':'')+'</span><span>'+ft(x.t)+'</span></b><div class="mut">'+nodes.join(" → ")+'<br>'+x.km+' km · avg congestion '+x.c+'%</div></div>'}).join("");
+ var s='<polygon points="'+O.map(function(p){return X([0,p[0]])+","+Y([0,0,p[1]])}).join(" ")+'" fill="var(--land)" stroke="var(--bd)" stroke-width="2"/>';
+ G.forEach(function(e){s+='<line x1="'+X(N[e.u])+'" y1="'+Y(N[e.u])+'" x2="'+X(N[e.v])+'" y2="'+Y(N[e.v])+'" stroke="'+col(e.c)+'" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"/>'});
+ R.slice().reverse().forEach(function(x,k,arr){var top=k==arr.length-1;x.r.forEach(function(e){s+='<line x1="'+X(N[e.u])+'" y1="'+Y(N[e.u])+'" x2="'+X(N[e.v])+'" y2="'+Y(N[e.v])+'" stroke="'+(top?col(e.c):"var(--ac)")+'" stroke-width="'+(top?6:3)+'" stroke-opacity="'+(top?1:.5)+'" stroke-linecap="round"'+(top?'':' stroke-dasharray="6 5"')+'/>'})});
+ N.forEach(function(n,i){var c=cg(i,hr),sel=i==a||i==b;s+='<g style="cursor:pointer" onclick="pick('+i+')"><circle cx="'+X(n)+'" cy="'+Y(n)+'" r="'+(sel?8:5.5)+'" fill="'+col(c)+'" stroke="'+(sel?"var(--tx)":"var(--card)")+'" stroke-width="2"/><text x="'+(+X(n)+9)+'" y="'+(+Y(n)+3)+'" font-size="10" fill="var(--tx)" font-weight="'+(sel?700:400)+'">'+n[0]+'</text></g>'});
+ $("map").innerHTML=s;
+ var v=H.map(function(_,h){return cg(b,h)}),pk=0,bs=5;
+ for(var i=0;i<24;i++){if(v[i]>v[pk])pk=i;if(i>=5&&i<=22&&v[i]<v[bs])bs=i}
+ var c=v[hr],nv=H.map(function(x){return Math.min(100,Math.round(x*100*(NB[N[b][0]]||.3)*we))});$("nrm").innerHTML="Normal day: <b style=\"color:"+col(nv[hr])+"\">"+nv[hr]+"% "+lab(nv[hr])+"</b> · "+(f=="Normal day"?"this is the normal-day pattern":"festival adds "+(c-nv[hr]>=0?"+":"")+(c-nv[hr])+" points");$("pct").textContent=c+"%";$("lvl").textContent=lab(c);$("lvl").style.background=col(c);
+ $("peak").textContent=hh(pk)+"–"+hh(pk+1);$("best").textContent=hh(bs);$("bestc").textContent="Expected congestion "+v[bs]+"%";
+ var g='<svg viewBox="0 0 480 160" width="100%" style="min-width:420px">';
+ v.forEach(function(x,i){var h=x*1.1;g+='<rect x="'+(i*20+4)+'" y="'+(120-h)+'" width="14" height="'+h+'" rx="3" fill="'+(i==hr?"var(--tx)":col(x))+'"/>';if(i%3==0)g+='<text x="'+(i*20+4)+'" y="140" font-size="10" fill="var(--mut)">'+hh(i)+'</text>'});
+ g+='<polyline fill="none" stroke="var(--tx)" stroke-width="2" stroke-dasharray="4 3" points="'+nv.map(function(x,i){return(i*20+11)+","+(120-x*1.1)}).join(" ")+'"/>';$("chart").innerHTML=g+"</svg>";
+ var al=["Predicted "+lab(c).toLowerCase()+" traffic ("+c+"%) at "+N[b][0]+" for "+f+" around "+hh(hr)+"."];
+ if(c>=65)al.push("Heavy congestion: emergency vehicles may be delayed, so keep a clear lane.");
+ var hot=R[0].r.filter(function(e){return e.c>=65});
+ if(hot.length)al.push("Heavy stretch on route: "+N[hot[0].u][0]+" – "+N[hot[0].v][0]+". Consider the \u201cavoid heavy traffic\u201d route.");
+ al.push("Peak at "+N[b][0]+" is around "+hh(pk)+"; leaving near "+hh(bs)+" is calmer.");
+ if(we>1)al.push("Weekend crowd factor applied.");
+ all(cg,hr);trips(cg,hr);
+ $("alerts").innerHTML=al.map(function(x){return"<li>"+x+"</li>"}).join("");
+}
+function all(cg,hr){
+ var G=L.map(function(e){var u=ix[e[0]],v=ix[e[1]];return{u:u,v:v,km:e[2],c:(cg(u,hr)+cg(v,hr))/2}}),d=N.map(function(){return 1e9}),km=N.map(function(){return 0}),s={};d[0]=0;
+ for(var k=0;k<N.length;k++){var u=-1;for(var i=0;i<N.length;i++)if(!s[i]&&(u<0||d[i]<d[u]))u=i;if(d[u]>=1e9)break;s[u]=1;
+  G.forEach(function(e){var v=e.u==u?e.v:e.v==u?e.u:-1;if(v<0)return;var t=e.km/(75*(1-.7*e.c/100))*60;if(d[u]+t<d[v]){d[v]=d[u]+t;km[v]=km[u]+e.km}})}
+ var o=N.map(function(_,i){return i}).filter(function(i){return i>0}).sort(function(x,y){return d[x]-d[y]});
+ $("all").innerHTML='<table><tr><th>Place</th><th>Distance</th><th>Travel time</th><th>Traffic there</th></tr>'+o.map(function(i){var c=cg(i,hr);return'<tr class="r" style="background:color-mix(in srgb,'+col(c)+' 16%,transparent)" onclick="fromC('+i+')"><td style="border-left:6px solid '+col(c)+'"><b>'+N[i][0]+'</b></td><td>'+km[i]+' km</td><td>'+ft(Math.round(d[i]))+'</td><td><span class="badge" style="background:'+col(c)+'">'+lab(c)+' '+c+'%</span></td></tr>'}).join("")+'</table>';
+}
+var TR=[["Chennai","Madurai"],["Coimbatore","Chennai"],["Salem","Kanyakumari"],["Trichy","Rameswaram"],["Vellore","Tirunelveli"],["Madurai","Ooty"],["Tiruvannamalai","Puducherry"],["Thanjavur","Coimbatore"]];
+function sp(a,cf){var G=L.map(function(e){var u=ix[e[0]],v=ix[e[1]];return{u:u,v:v,km:e[2],c:(cf(u)+cf(v))/2}}),d=N.map(function(){return 1e9}),km=N.map(function(){return 0}),cs=N.map(function(){return 0}),s={};d[a]=0;
+ for(var k=0;k<N.length;k++){var u=-1;for(var i=0;i<N.length;i++)if(!s[i]&&(u<0||d[i]<d[u]))u=i;if(d[u]>=1e9)break;s[u]=1;
+  G.forEach(function(e){var v=e.u==u?e.v:e.v==u?e.u:-1;if(v<0)return;var t=e.km/(75*(1-.7*e.c/100))*60;if(d[u]+t<d[v]){d[v]=d[u]+t;km[v]=km[u]+e.km;cs[v]=cs[u]+e.c*e.km}})}
+ return{d:d,km:km,cs:cs}}
+function trips(cg,hr){var h='<table><tr><th>Departure → Arrival</th><th>Distance</th><th>Time</th><th>Traffic</th><th>Best leave</th><th></th></tr>';
+ TR.forEach(function(p,k){var a=ix[p[0]],b=ix[p[1]],r=sp(a,function(i){return cg(i,hr)}),c=Math.round(r.cs[b]/r.km[b]),bh=5,bt=1e9;
+  for(var t=5;t<=22;t++){var q=sp(a,function(i){return cg(i,t)}).d[b];if(q<bt){bt=q;bh=t}}
+  h+='<tr class="r" onclick="plan('+a+','+b+')"><td>'+p[0]+' → '+p[1]+'</td><td>'+r.km[b]+' km</td><td>'+ft(Math.round(r.d[b]))+'</td><td><span class="badge" style="background:'+col(c)+'">'+lab(c)+' '+c+'%</span></td><td>'+hh(bh)+' ('+ft(Math.round(bt))+')</td><td onclick="event.stopPropagation();TR.splice('+k+',1);run()">✕</td></tr>'});
+ $("trips").innerHTML=h+'</table>'}
+function plan(a,b){$("fr").value=N[a][0];$("to").value=N[b][0];run();window.scrollTo(0,0)}
+function addTrip(){var a=find($("tf").value),b=find($("tt").value);if(a<0||b<0||a==b){$("tmsg").textContent="Enter two different valid cities.";return}$("tmsg").textContent="";TR.push([N[a][0],N[b][0]]);$("tf").value="";$("tt").value="";run()}
+$("ad").onclick=addTrip;
+var sl=null;
+function near(la,lo){var b=0,m=1e9;N.forEach(function(n,i){var dx=(n[1]-lo)*Math.cos(la*Math.PI/180),dy=n[2]-la,q=dx*dx+dy*dy;if(q<m){m=q;b=i}});return N[b][0]}
+function smsg(){var w=sl?"near "+sl.n+" ("+sl.la.toFixed(4)+", "+sl.lo.toFixed(4)+") https://maps.google.com/?q="+sl.la+","+sl.lo:"in Tamil Nadu (location not shared)";return"SOS! I need urgent help "+w+". Please call me back."}
+function wa(){$("swa").href="https://wa.me/?text="+encodeURIComponent($("smt").value)}
+$("sos").onclick=function(){$("sm").hidden=false;$("smt").value=smsg();wa()};
+$("sc").onclick=function(){$("sm").hidden=true};
+$("smt").oninput=wa;
+$("sl").onclick=function(){$("sst").textContent="Getting location…";if(!navigator.geolocation){$("sst").textContent="Location is not available on this device.";return}
+ navigator.geolocation.getCurrentPosition(function(p){sl={la:p.coords.latitude,lo:p.coords.longitude};sl.n=near(sl.la,sl.lo);$("sst").textContent="Location found. Nearest city: "+sl.n;$("smt").value=smsg();wa()},function(){$("sst").textContent="Could not get location. Allow location access, or call 112."})};
+$("sa").onclick=function(){$("sst").textContent="Demo only: alert logged for the control room at "+new Date().toLocaleTimeString()+" ("+(sl?sl.n:"location unknown")+"). No real message was sent. For a real emergency call 112."};
+function fromC(i){$("fr").value="Chennai";pick(i);window.scrollTo(0,0)}
+function pick(i){$("to").value=N[i][0];run()}
+$("go").onclick=run;
+var OK={"af4eec99639117b838de4591845190d1ce922e1861dea85b47503626691cf229":1,"4d98bde4b028f11fcc3b6fa3a15d798490f281ce3cbe6db01f86ff308e776d15":1};
+function show(){$("lg").hidden=true;$("app").hidden=false;run()}
+async function login(){
+ var t=new TextEncoder().encode($("u").value.trim().toLowerCase()+":"+$("pw").value),h;
+ try{h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",t))).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}catch(e){$("err").textContent="Sign-in needs a secure (https) page.";return}
+ if(OK[h]){try{sessionStorage.setItem("tp","1")}catch(e){}show()}else $("err").textContent="Invalid username or password."}
+$("in").onclick=login;$("pw").onkeydown=function(e){if(e.key=="Enter")login()};
+try{if(sessionStorage.getItem("tp")=="1")show()}catch(e){}
+</script>
+</body>
+</html>
